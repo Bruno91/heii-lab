@@ -1,0 +1,8 @@
+services:
+  heii-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: heii-lab:0.1.0
+    container_name: heii-lab
+    command: ["python", "-m", "pytest", "-v"]
