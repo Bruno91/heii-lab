@@ -186,7 +186,62 @@ The current model does not include:
 
 Therefore, this implementation should be described as a reduced damped-wave model, not a complete He II simulator.
 
-## 11. Future Work
+## 11. Reference Physical Data: Second Sound Velocity
+
+### 11.1 Source
+
+The reference values for second sound velocity are taken from:
+
+Donnelly, R. J., & Barenghi, C. F. (1998).
+
+*The Observed Properties of Liquid Helium at the Saturated Vapor Pressure.*
+
+Journal of Physical and Chemical Reference Data, 27, 1217–1274.
+
+DOI: https://doi.org/10.1063/1.556028
+
+Source: https://srd.nist.gov/jpcrdreprint/1.556028.pdf
+
+### 11.2 Dataset
+
+The implementation uses the recommended second sound velocity values published in Table 4.3.
+
+Dataset characteristics:
+
+- Pressure condition: Saturated Vapor Pressure (SVP).
+- Temperature scale: ITS-90 (`T90` in the publication).
+- Temperature unit: kelvin (K).
+- Velocity unit: meters per second (m/s).
+- Published temperature range: 0.6000 K to 2.1768 K.
+
+These values represent a reference dataset for a specific thermodynamic pressure condition. They do not describe the complete temperature-pressure dependence of second sound velocity.
+
+### 11.3 Numerical Implementation
+
+The current implementation provides the function:
+
+`second_sound_velocity_svp(temperature_K)`
+
+It estimates second sound velocity using linear interpolation between the published reference points.
+
+The implementation:
+
+- Rejects temperatures outside the tabulated range.
+- Rejects non-finite temperature inputs.
+- Does not perform extrapolation.
+- Uses the published tabulated values rather than a fitted or experimentally calibrated model.
+
+Linear interpolation is the current numerical approximation. It does not reproduce the spline interpolation method described in the original publication.
+
+### 11.4 Limitations
+
+The published values are rounded reference values. Interpolation between them introduces an additional numerical approximation.
+
+The current implementation does not account for pressure variations away from saturated vapor pressure, nor does it calculate other thermodynamic properties.
+
+A future implementation should reproduce and verify the original spline method described by Donnelly and Barenghi before replacing the current interpolation approach.
+
+## 12. Future Work
 
 Future physical models should incorporate:
 
