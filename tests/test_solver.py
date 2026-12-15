@@ -101,3 +101,44 @@ def test_spatial_convergence():
     assert errors[0] / errors[1] > 3.5
     assert errors[1] / errors[2] > 3.5
 
+
+def test_spatial_discretization_converges_to_continuous_solution():
+    resolutions = [50, 100, 200]
+    errors = []
+
+    evaluation_time = np.array([0.1], dtype=np.float64)
+
+    for points in resolutions:
+        config = WaveConfig(
+            length_m=1.0,
+            points=points,
+            c2_m_s=1.0,
+            gamma_per_s=0.1,
+            dt_s=0.0005,
+            duration_s=0.1,
+            amplitude_K=1.0,
+            mode=1,
+        )
+
+        continuous_solution = analytical_mode(
+            config,
+            evaluation_time,
+        )[0]
+
+        spatial_solution = semi_discrete_mode(
+            config,
+            evaluation_time,
+        )[0]
+
+        error = np.sqrt(np.mean((spatial_solution - continuous_solution) ** 2))
+
+        errors.append(error)
+
+    assert all(error > 0.0 for error in errors)
+
+    assert errors[1] < errors[0]
+    assert errors[2] < errors[1]
+
+    convergence_ratios = [errors[i] / errors[i + 1] for i in range(len(errors) - 1)]
+
+    assert all(ratio > 3.5 for ratio in convergence_ratios)
